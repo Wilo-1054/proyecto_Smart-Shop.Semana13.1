@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Persistencia de Archivos — SmartShop{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <i class="bi bi-file-earmark-text fs-2 text-primary"></i>
+    <div>
+      <h4 class="fw-bold mb-0">Persistencia con Archivos</h4>
+      <p class="text-muted small mb-0">Guarda y lee datos en formato TXT, JSON y CSV</p>
+    </div>
+  </div>
+
+  <!-- FORMULARIO PARA GUARDAR -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-5">
+      <div class="card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-save"></i> Guardar registro</h5>
+        <form method="POST" action="{{ url_for('datos') }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre del producto</label>
+            <input type="text" name="nombre" class="form-control" required placeholder="Ej: Teclado">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Cantidad</label>
+            <input type="number" name="cantidad" class="form-control" required min="0" placeholder="0">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Precio ($)</label>
+            <input type="number" name="precio" class="form-control" required min="0" step="0.01" placeholder="0.00">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Guardar en formato</label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="formato" id="fTXT" value="txt" checked>
+                <label class="form-check-label" for="fTXT"><i class="bi bi-filetype-txt text-secondary"></i> TXT</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="formato" id="fJSON" value="json">
+                <label class="form-check-label" for="fJSON"><i class="bi bi-filetype-json text-warning"></i> JSON</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="formato" id="fCSV" value="csv">
+                <label class="form-check-label" for="fCSV"><i class="bi bi-filetype-csv text-success"></i> CSV</label>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100">
+            <i class="bi bi-floppy"></i> Guardar en archivo
+          </button>
+        </form>
+      </div>
+
+      <!-- Explicación técnica -->
+      <div class="card p-4 mt-3">
+        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-primary"></i> Métodos utilizados</h6>
+        <ul class="small text-muted mb-0">
+          <li><strong>TXT:</strong> <code>open()</code> modo <code>'a'</code> / <code>'r'</code> — separador <code>|</code></li>
+          <li><strong>JSON:</strong> <code>json.dump()</code> / <code>json.load()</code> — lista de dicts</li>
+          <li><strong>CSV:</strong> <code>csv.DictWriter</code> / <code>csv.DictReader</code> — cabeceras automáticas</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TABLAS DE DATOS LEÍDOS -->
+    <div class="col-lg-7">
+
+      <!-- TXT -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3">
+          <i class="bi bi-filetype-txt text-secondary"></i> Datos leídos desde TXT
+          <span class="badge bg-secondary ms-1">{{ datos_txt|length }} registros</span>
+        </h6>
+        {% if datos_txt %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Nombre</th><th>Cantidad</th><th>Precio</th></tr></thead>
+            <tbody>
+              {% for r in datos_txt %}
+              <tr>
+                <td>{{ r.nombre }}</td>
+                <td>{{ r.cantidad }}</td>
+                <td>${{ "%.2f"|format(r.precio) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small mb-0"><i class="bi bi-inbox"></i> Sin registros en TXT todavía.</p>
+        {% endif %}
+      </div>
+
+      <!-- JSON -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-bold mb-3">
+          <i class="bi bi-filetype-json text-warning"></i> Datos leídos desde JSON
+          <span class="badge bg-warning text-dark ms-1">{{ datos_json|length }} registros</span>
+        </h6>
+        {% if datos_json %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Nombre</th><th>Cantidad</th><th>Precio</th></tr></thead>
+            <tbody>
+              {% for r in datos_json %}
+              <tr>
+                <td>{{ r.nombre }}</td>
+                <td>{{ r.cantidad }}</td>
+                <td>${{ "%.2f"|format(r.precio) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small mb-0"><i class="bi bi-inbox"></i> Sin registros en JSON todavía.</p>
+        {% endif %}
+      </div>
+
+      <!-- CSV -->
+      <div class="card p-4">
+        <h6 class="fw-bold mb-3">
+          <i class="bi bi-filetype-csv text-success"></i> Datos leídos desde CSV
+          <span class="badge bg-success ms-1">{{ datos_csv|length }} registros</span>
+        </h6>
+        {% if datos_csv %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Nombre</th><th>Cantidad</th><th>Precio</th></tr></thead>
+            <tbody>
+              {% for r in datos_csv %}
+              <tr>
+                <td>{{ r.nombre }}</td>
+                <td>{{ r.cantidad }}</td>
+                <td>${{ "%.2f"|format(r.precio) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted small mb-0"><i class="bi bi-inbox"></i> Sin registros en CSV todavía.</p>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

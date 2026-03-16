@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Inventario — SmartShop{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- ESTADÍSTICAS -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card p-3 stat-card">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-box-seam fs-2 text-primary"></i>
+          <div>
+            <div class="text-muted small">Total productos</div>
+            <div class="fs-4 fw-bold">{{ total_prods }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 stat-card" style="border-color:#198754">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-stack fs-2 text-success"></i>
+          <div>
+            <div class="text-muted small">Unidades en stock</div>
+            <div class="fs-4 fw-bold">{{ total_units }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 stat-card" style="border-color:#ffc107">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-currency-dollar fs-2 text-warning"></i>
+          <div>
+            <div class="text-muted small">Valor total del inventario</div>
+            <div class="fs-4 fw-bold">${{ "%.2f"|format(valor_total) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- TABLA DE PRODUCTOS -->
+    <div class="col-lg-8">
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-list-ul"></i> Productos</h5>
+          <!-- Búsqueda -->
+          <form class="d-flex gap-2" method="GET" action="{{ url_for('home') }}">
+            <input class="form-control form-control-sm" type="search" name="q"
+                   placeholder="Buscar por nombre…" value="{{ busqueda }}">
+            <button class="btn btn-sm btn-outline-primary" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+            {% if busqueda %}
+              <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-x"></i>
+              </a>
+            {% endif %}
+          </form>
+        </div>
+
+        {% if busqueda %}
+          <p class="text-muted small">Resultados para: <strong>{{ busqueda }}</strong> ({{ productos|length }} encontrados)</p>
+        {% endif %}
+
+        {% if productos %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>#ID</th>
+                <th>Nombre</th>
+                <th>Cantidad</th>
+                <th>Precio unit.</th>
+                <th>Subtotal</th>
+                {% if usuario %}<th>Acciones</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in productos %}
+              <tr>
+                <td><span class="badge bg-secondary">{{ p.id }}</span></td>
+                <td class="fw-semibold">{{ p.nombre }}</td>
+                <td>
+                  {% if p.cantidad == 0 %}
+                    <span class="badge bg-danger">Sin stock</span>
+                  {% elif p.cantidad < 5 %}
+                    <span class="badge bg-warning text-dark">{{ p.cantidad }}</span>
+                  {% else %}
+                    <span class="badge bg-success">{{ p.cantidad }}</span>
+                  {% endif %}
+                </td>
+                <td>${{ "%.2f"|format(p.precio) }}</td>
+                <td class="text-muted">${{ "%.2f"|format(p.cantidad * p.precio) }}</td>
+                {% if usuario %}
+                <td>
+                  <a href="{{ url_for('editar', producto_id=p.id) }}"
+                     class="btn btn-sm btn-outline-warning me-1">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form method="POST" action="{{ url_for('eliminar', producto_id=p.id) }}"
+                        class="d-inline"
+                        onsubmit="return confirm('¿Eliminar {{ p.nombre }}?')">
+                    <button class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+                {% endif %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1"></i>
+            <p class="mt-2">No hay productos en el inventario.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- FORMULARIO AGREGAR (solo si hay sesión) -->
+    <div class="col-lg-4">
+      {% if usuario %}
+      <div class="card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle"></i> Agregar producto</h5>
+        <form method="POST" action="{{ url_for('agregar') }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre</label>
+            <input type="text" name="nombre" class="form-control" required placeholder="Ej: Martillo">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Cantidad</label>
+            <input type="number" name="cantidad" class="form-control" required min="0" placeholder="0">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Precio unitario ($)</label>
+            <input type="number" name="precio" class="form-control" required min="0" step="0.01" placeholder="0.00">
+          </div>
+          <button class="btn btn-primary w-100">
+            <i class="bi bi-floppy"></i> Guardar producto
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <div class="card p-4 text-center text-muted">
+        <i class="bi bi-lock-fill fs-1 mb-3"></i>
+        <p>Inicia sesión para agregar, editar o eliminar productos.</p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary">
+          <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

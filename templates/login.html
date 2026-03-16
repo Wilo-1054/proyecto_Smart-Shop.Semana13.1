@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión — SmartShop{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="card p-5" style="width: 100%; max-width: 420px;">
+    <div class="text-center mb-4">
+      <i class="bi bi-shop-window fs-1 text-primary"></i>
+      <h3 class="fw-bold mt-2">SmartShop</h3>
+      <p class="text-muted small">Acceso al panel de administración</p>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-danger"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Usuario</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" name="usuario" class="form-control" required autofocus placeholder="admin">
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Contraseña</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-key"></i></span>
+          <input type="password" name="contrasena" class="form-control" required placeholder="••••••••">
+        </div>
+      </div>
+      <button class="btn btn-primary w-100 py-2 fw-bold">
+        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+      </button>
+    </form>
+
+    <p class="text-center text-muted small mt-4 mb-0">
+      <i class="bi bi-info-circle"></i> Credenciales de prueba: <code>admin / admin123</code>
+    </p>
+  </div>
+</div>
+{% endblock %}

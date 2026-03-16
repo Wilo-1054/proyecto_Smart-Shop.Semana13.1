@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Acerca de — SmartShop{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card p-5">
+        <div class="text-center mb-4">
+          <i class="bi bi-shop-window fs-1 text-primary"></i>
+          <h2 class="fw-bold mt-2">SmartShop</h2>
+          <p class="text-muted">Sistema de Gestión de Inventario</p>
+        </div>
+
+        <h5 class="fw-bold"><i class="bi bi-gear"></i> Tecnologías utilizadas</h5>
+        <ul class="list-group list-group-flush mb-4">
+          <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> <strong>Flask</strong> — Framework web en Python</li>
+          <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> <strong>SQLite</strong> — Base de datos embebida</li>
+          <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> <strong>POO</strong> — Clases <code>Producto</code> e <code>Inventario</code></li>
+          <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> <strong>Colecciones</strong> — Diccionarios, listas, conjuntos y tuplas</li>
+          <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> <strong>Jinja2</strong> — Motor de plantillas HTML</li>
+          <li class="list-group-item"><i class="bi bi-check-circle text-success"></i> <strong>Bootstrap 5</strong> — Diseño responsivo</li>
+        </ul>
+
+        <h5 class="fw-bold"><i class="bi bi-diagram-3"></i> Arquitectura del proyecto</h5>
+        <p class="text-muted">
+          El sistema aplica <strong>Programación Orientada a Objetos</strong> mediante dos clases principales.
+          <code>Producto</code> encapsula los atributos de cada ítem con getters y setters.
+          <code>Inventario</code> usa un <strong>diccionario</strong> como caché en memoria para búsquedas O(1),
+          sincronizado con una base de datos <strong>SQLite</strong> que persiste los datos.
+          Se implementan las cuatro operaciones <strong>CRUD</strong> completas.
+        </p>
+
+        <h5 class="fw-bold"><i class="bi bi-collection"></i> Uso de colecciones</h5>
+        <ul class="text-muted">
+          <li><strong>Diccionario</strong> — caché <code>{'{id: Producto}'}</code> para acceso O(1)</li>
+          <li><strong>Lista</strong> — resultado de <code>buscar_por_nombre()</code> y <code>obtener_todos()</code></li>
+          <li><strong>Conjunto</strong> — <code>nombres_unicos()</code> elimina duplicados automáticamente</li>
+          <li><strong>Tupla</strong> — <code>resumen()</code> retorna estadísticas inmutables</li>
+        </ul>
+
+        <div class="text-center mt-3">
+          <a href="{{ url_for('home') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Volver al inventario
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
